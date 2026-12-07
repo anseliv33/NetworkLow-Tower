@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NetworkLow Tower: torre interactiva en 3D para aprender el Modelo OSI." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='9' y='2' width='14' height='28' rx='2' fill='%230090ff'/><g fill='%23fff'><rect x='11' y='6' width='10' height='2'/><rect x='11' y='11' width='10' height='2'/><rect x='11' y='16' width='10' height='2'/><rect x='11' y='21' width='10' height='2'/></g></svg>" />
+    <title>NetworkLow Tower · Modelo OSI interactivo</title>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <a class="brand" href="#/" aria-label="NetworkLow Tower, inicio">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__text">NetworkLow <strong>Tower</strong></span>
+        </a>
+        <nav class="topnav" id="topnav" aria-label="Secciones principales"></nav>
+        <div class="topbar__tools">
+          <!-- Punto de enganche para los controles de audio (Interactividad: Abimael Jaén). -->
+          <button class="icon-btn" id="audio-toggle" type="button" aria-pressed="false" title="Silenciar / activar sonido">
+            <span class="icon-btn__on" aria-hidden="true">🔊</span>
+            <span class="icon-btn__off" aria-hidden="true">🔇</span>
+            <span class="sr-only">Sonido</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="floor-rail" id="floor-rail" aria-label="Capas del Modelo OSI"></nav>
+
+      <main class="scene" id="scene" aria-label="Torre 3D del Modelo OSI"></main>
+
+      <aside class="panel" id="panel" aria-live="polite">
+        <button class="panel__toggle" id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">
+          <span class="sr-only">Mostrar u ocultar panel</span>
+        </button>
+        <div class="panel__body" id="panel-body"></div>
+      </aside>
+
+      <div class="hint" id="hint">Arrastra para girar · Rueda para acercar · Clic en un piso para entrar</div>
+
+      <div class="loading" id="loading" role="dialog" aria-modal="true" aria-labelledby="loading-title">
+        <div class="loading__card">
+          <div class="loading__tower" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <h1 id="loading-title">NetworkLow Tower</h1>
+          <p class="loading__subtitle">Torre interactiva del Modelo OSI</p>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress__bar" id="loading-bar"></div>
+          </div>
+          <p class="loading__status" id="loading-status">Cargando modelos…</p>
+          <button class="btn btn--primary" id="start-btn" type="button" disabled>Comenzar</button>
+        </div>
+      </div>
+
+      <noscript>Este sitio necesita JavaScript y WebGL para mostrar la torre 3D.</noscript>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

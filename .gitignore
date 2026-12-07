@@ -1,3 +1,16 @@
+# Dependencias y build
 node_modules/
 dist/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# Copias de seguridad de Blender
+*.blend1
+*.blend2
+
+# Documento del anteproyecto (no se versiona)
 *Anteproyecto*AD*Grupo*5*.pdf
