@@ -78,7 +78,6 @@ async function loadOne(entry) {
 
   if (gltf) {
     object = gltf.scene;
-    if (entry.scale) object.scale.setScalar(entry.scale);
     object.traverse((o) => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -103,6 +102,7 @@ async function loadOne(entry) {
     console.info(`[assets] ${entry.id}: no se encontró ${entry.file}, usando placeholder`);
   }
 
+  if (entry.scale) object.scale.setScalar(entry.scale);
   object.name = entry.id;
   object.userData.assetId = entry.id;
   placeAsset(entry, object);

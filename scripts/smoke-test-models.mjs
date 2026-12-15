@@ -47,8 +47,30 @@ try {
     }
     await new Promise((r) => setTimeout(r, 1500));
     floors.forEach((f) => (f.t1 = assets.get(`capa-${f.n}`).actions.ciclo?.time ?? -1));
+    // Cápsula: su caja (con el vaivén de ±0,08 m) en cada piso no debe tocar ningún
+    // dispositivo de ese piso (se excluye la sala: el nodo Piso_1_Fisica y sus mallas).
+    const { capsule } = window.networkLow;
+    const capBox = window.networkLow.boxOf(capsule.object);
+    const capFloorOffset = capBox.min.y - capsule.object.position.y;
+    const capHeight = capBox.max.y - capBox.min.y;
+    const clashes = [];
+    for (let n = 1; n <= 7; n++) {
+      const a = assets.get(`capa-${n}`);
+      const shell = a.object.getObjectByName('Piso_1_Fisica');
+      const floorY = 0.19 + (n - 1) * 2.99;
+      const min = { x: capBox.min.x, y: floorY + capsule.offsetY + capFloorOffset - 0.08, z: capBox.min.z };
+      const max = { x: capBox.max.x, y: min.y + capHeight + 0.16, z: capBox.max.z };
+      const inShell = (o) => { for (let p = o; p; p = p.parent) if (p === shell) return true; return false; };
+      a.object.traverse((o) => {
+        if (!o.isMesh || inShell(o)) return;
+        const b = window.networkLow.boxOf(o, false);
+        if (b.min.x < max.x && b.max.x > min.x && b.min.y < max.y && b.max.y > min.y && b.min.z < max.z && b.max.z > min.z)
+          clashes.push(`capa-${n}:${o.name}`);
+      });
+    }
     const tower = assets.get('torre');
     return {
+      clashes,
       towerGlb: !tower.isPlaceholder,
       hiddenShells: tower.object.children.filter((o) => !o.visible).length,
       superseded: [...assets.values()].filter((a) => a.superseded && a.object.visible).length,
@@ -57,6 +79,7 @@ try {
   });
 
   check(state.towerGlb, 'torre.glb carga como GLB');
+  check(state.clashes.length === 0, 'la cápsula no choca con dispositivos en ningún piso', state.clashes.slice(0, 5).join(', '));
   check(state.hiddenShells === 7, 'salas duplicadas de torre.glb ocultas', `${state.hiddenShells}/7`);
   check(state.superseded === 0, 'placeholders de dispositivos reemplazados ocultos');
   for (const f of state.floors) {

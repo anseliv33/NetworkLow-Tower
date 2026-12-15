@@ -12,7 +12,7 @@
  *  - `floor`: piso donde se coloca (1-7). null = en la planta exterior, al pie de la torre.
  *  - `position`: [x, y, z] RELATIVO al suelo de ese piso (o al suelo exterior si floor es null).
  *  - `rotationY`: rotación en grados alrededor del eje vertical.
- *  - `scale`: escala uniforme aplicada al modelo real (los placeholders ya tienen tamaño).
+ *  - `scale`: escala uniforme (al modelo real y también a su placeholder).
  *  - Clips de animación con nombre `exito` / `fallo` se reproducen en los escenarios de su piso.
  *  - `alignTo`: nombre de un nodo del GLB cuyo borde inferior se lleva al suelo del piso
  *    (los .glb de cada capa se exportaron a alturas distintas; así no importa).
@@ -51,7 +51,10 @@ export const MODELS = [
     category: 'Dispositivo',
     file: 'devices/capsula.glb',
     floor: 7,
-    position: [0, 0.3, 0],
+    // Los pisos de Blender ocupan el centro de la sala hasta ≈ 1,5 m de alto (canal de
+    // sesión de la capa 5), así que la cápsula viaja pequeña y cerca del techo.
+    position: [0, 1.75, 0],
+    scale: 0.5,
     placeholder: { type: 'capsule', color: '#5eead4' },
     author: 'Angie Valdés',
   },
