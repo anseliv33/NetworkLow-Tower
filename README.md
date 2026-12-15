@@ -24,6 +24,7 @@ Para generar la versión final (estática):
 ```bash
 npm run build      # crea la carpeta dist/
 npm run preview    # sirve dist/ en http://localhost:4173 para probarla
+npm run smoke:models  # prueba en Chromium que la torre y los 7 pisos (GLB) cargan y se animan
 ```
 
 La carpeta `dist/` se puede copiar a cualquier servidor web. **No se puede abrir con doble clic**

@@ -5,10 +5,11 @@
  */
 import { esc, setPanel } from './panel.js';
 
-const CATEGORY_ORDER = ['Escenario', 'Dispositivo', 'Personaje', 'Externo'];
+const CATEGORY_ORDER = ['Escenario', 'Piso', 'Dispositivo', 'Personaje', 'Externo'];
 
 export function renderGallery({ assets, cameraRig }) {
-  const list = [...assets.values()].sort(
+  // Los placeholders que un piso completo ya reemplaza no se listan.
+  const list = [...assets.values()].filter((a) => !a.superseded).sort(
     (a, b) => CATEGORY_ORDER.indexOf(a.entry.category) - CATEGORY_ORDER.indexOf(b.entry.category),
   );
   const real = list.filter((a) => !a.isPlaceholder).length;

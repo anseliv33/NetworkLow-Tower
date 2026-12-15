@@ -258,6 +258,7 @@
   background: rgba(148, 163, 184, 0.18);
 }
 .badge--escenario { background: rgba(0, 144, 255, 0.2); }
+.badge--piso { background: rgba(94, 234, 212, 0.2); }
 .badge--dispositivo { background: rgba(70, 167, 88, 0.22); }
 .badge--personaje { background: rgba(255, 197, 61, 0.22); }
 .badge--externo { background: rgba(142, 78, 198, 0.25); }

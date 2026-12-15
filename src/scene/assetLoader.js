@@ -40,6 +40,29 @@ export function placeAsset(entry, object) {
   object.rotation.y = THREE.MathUtils.degToRad(entry.rotationY ?? 0);
 }
 
+/**
+ * Envuelve la escena del GLB en un grupo y la desplaza para que el borde inferior del
+ * nodo `entry.alignTo` (el suelo de la sala) quede en y = 0. Así placeAsset() la deja
+ * justo sobre el piso que le toca, sin importar a qué altura se modeló en Blender.
+ */
+function alignToFloor(scene, entry) {
+  const ref = scene.getObjectByName(entry.alignTo);
+  if (!ref) {
+    console.warn(`[assets] ${entry.id}: no existe el nodo "${entry.alignTo}", no se alinea`);
+    return scene;
+  }
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(ref);
+  if (box.isEmpty()) {
+    console.warn(`[assets] ${entry.id}: el nodo "${entry.alignTo}" no tiene geometría, no se alinea`);
+    return scene;
+  }
+  scene.position.y -= box.min.y;
+  const wrapper = new THREE.Group();
+  wrapper.add(scene);
+  return wrapper;
+}
+
 async function loadOne(entry) {
   const url = MODELS_BASE_URL + entry.file;
   let gltf = null;
@@ -62,9 +85,17 @@ async function loadOne(entry) {
         o.receiveShadow = true;
       }
     });
+    if (entry.alignTo) object = alignToFloor(gltf.scene, entry);
     if (gltf.animations.length) {
-      mixer = new THREE.AnimationMixer(object);
+      mixer = new THREE.AnimationMixer(gltf.scene);
       for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
+      if (entry.loopAll) {
+        // Blender exporta una acción por objeto; se juntan en un clip para que todas
+        // vuelvan a empezar a la vez (si no, cada una se desfasa según su duración).
+        const tracks = gltf.animations.flatMap((c) => c.tracks);
+        actions.ciclo = mixer.clipAction(new THREE.AnimationClip('ciclo', -1, tracks));
+        actions.ciclo.play();
+      }
     }
     console.info(`[assets] ${entry.id}: GLB cargado (${gltf.animations.length} clips)`);
   } else {
