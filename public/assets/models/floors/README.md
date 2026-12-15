@@ -20,5 +20,10 @@ Cada archivo trae su propia sala (nodo `Piso_1_Fisica`, 4,5 × 4,5 × 3 m). El s
 Todas las salas miden 4,5 × 4,5 m, como las de `Torre_OSI.blend`; `npm run smoke:models` falla si algún
 piso se sale de esa planta.
 
+La galería lista cada dispositivo por separado: en `src/data/assetManifest.js` cada uno es una entrada
+con `partOf: 'capa-N'` y `nodes` (los nombres de los objetos raíz en Blender, p. ej. `Piso2_Obj1_Switch24`).
+No tienen archivo propio. **Si se renombra un objeto en Blender, hay que cambiar también su `nodes`**;
+`npm run smoke:models` avisa si falta alguno.
+
 Al re-exportar: **glTF Binary (.glb)**, +Y Up, con animaciones. Mantener el nodo `Piso_1_Fisica`
 (o cambiar `alignTo` en `src/data/assetManifest.js`).

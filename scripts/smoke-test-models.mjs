@@ -5,6 +5,8 @@
  *  - torre.glb y los 7 pisos (floors/capa-N.glb) cargan como GLB, no como placeholder;
  *  - cada piso queda alineado sobre su suelo, cabe en la planta de 4,5 m y su animación avanza;
  *  - las salas duplicadas de torre.glb y los placeholders de dispositivos se ocultan;
+ *  - cada dispositivo de la galería (entradas `partOf`) apunta a objetos reales de su piso,
+ *    y "Ver" lleva la cámara a ese objeto sin subirla por encima del piso;
  *  - "Simular éxito" en la Capa 1 termina y muestra el resultado;
  *  - no hay errores en la consola.
  * Imprime PASS/FAIL por comprobación y sale con código 1 si alguna falla.
@@ -72,8 +74,15 @@ try {
           clashes.push(`capa-${n}:${o.name}`);
       });
     }
+    // Dispositivos enlazados: todos sus nodos existen y son parte del GLB de su piso.
+    const devices = [...assets.values()].filter((a) => a.entry.partOf).map((a) => {
+      const host = assets.get(a.entry.partOf).object;
+      const inHost = (o) => { for (let p = o; p; p = p.parent) if (p === host) return true; return false; };
+      return { id: a.entry.id, ok: !!a.linked && a.parts.length === a.entry.nodes.length && a.parts.every(inHost) };
+    });
     const tower = assets.get('torre');
     return {
+      devices,
       clashes,
       towerGlb: !tower.isPlaceholder,
       hiddenShells: tower.object.children.filter((o) => !o.visible).length,
@@ -94,6 +103,26 @@ try {
     check(f.halfWidth <= 2.26, `capa-${f.n} cabe en la planta de la torre`, `±${f.halfWidth.toFixed(2)} m`);
     check(f.t1 !== f.t0 && f.t1 >= 0, `capa-${f.n} animación en bucle avanza`, `${f.t0.toFixed(2)}→${f.t1.toFixed(2)}`);
   }
+
+  const badDevices = state.devices.filter((d) => !d.ok).map((d) => d.id);
+  check(state.devices.length > 0 && badDevices.length === 0, 'dispositivos de la galería enlazados a su piso', badDevices.length ? badDevices.join(', ') : `${state.devices.length} dispositivos`);
+
+  await page.goto(`${URL}#/galeria`);
+  // Sondeo con temporizador: el predeterminado (por cuadro) se queda sin cuadros en Chromium sin GPU.
+  const settled = () => page.waitForFunction(() => window.networkLow.cameraRig.flight === null, null, { timeout: 60000, polling: 250 });
+  await settled(); // primero termina el vuelo a la vista general de la galería
+  await page.locator('[data-view="switch"]').click();
+  await page.waitForFunction(() => window.networkLow.cameraRig.flight !== null, null, { timeout: 5000 }).catch(() => {});
+  await settled();
+  const view = await page.evaluate(() => {
+    const { assets, cameraRig, sm } = window.networkLow;
+    const box = window.networkLow.boxOf(assets.get('switch').object);
+    const c = box.getCenter(box.min.clone());
+    return { dist: cameraRig.controls.target.distanceTo(c), camY: sm.camera.position.y, listed: document.querySelectorAll('[data-view]').length };
+  });
+  check(view.dist < 0.05, 'Galería: "Ver" encuadra el switch del piso 2', `objetivo a ${view.dist.toFixed(2)} m`);
+  // Debajo de la losa del piso 3 (y ≈ 6,17): si no, el techo taparía el dispositivo.
+  check(view.camY < 0.19 + 2 * 2.99, 'Galería: la cámara queda dentro de la altura del piso 2', `y=${view.camY.toFixed(2)}`);
 
   await page.goto(`${URL}#/capa/1`);
   await page.getByRole('button', { name: /Simular éxito/ }).click();
