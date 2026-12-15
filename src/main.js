@@ -12,6 +12,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/panels.css';
 
+import * as THREE from 'three';
 import { bus } from './core/eventBus.js';
 import { navigate, startRouter } from './core/router.js';
 import { MODELS } from './data/assetManifest.js';
@@ -42,6 +43,7 @@ async function boot() {
     sm.scene.add(asset.object);
     sm.addMixer(asset.mixer);
   }
+  applyFloorModels(assets);
 
   const tower = new TowerInteraction(sm, { onFloorClick: (n) => navigate(`#/capa/${n}`) });
   const capsule = new Capsule(sm, assets.get('capsula'), 7);
@@ -65,7 +67,7 @@ async function boot() {
         break;
       case 'layer':
         renderLayer(route.layer);
-        cameraRig.viewFloor(route.layer);
+        cameraRig.viewFloor(route.layer, floorWidth(assets.get(`capa-${route.layer}`)));
         capsule.moveTo(route.layer);
         break;
       case 'transmision':
@@ -83,13 +85,56 @@ async function boot() {
     }
   });
 
-  const placeholders = [...assets.values()].filter((a) => a.isPlaceholder).length;
+  const shown = [...assets.values()].filter((a) => !a.superseded);
+  const placeholders = shown.filter((a) => a.isPlaceholder).length;
   await waitForStart(
     placeholders
-      ? `Listo · ${assets.size - placeholders} modelos finales, ${placeholders} provisionales`
-      : `Listo · ${assets.size} modelos cargados`,
+      ? `Listo · ${shown.length - placeholders} modelos finales, ${placeholders} provisionales`
+      : `Listo · ${shown.length} modelos cargados`,
   );
   startRouter();
+}
+
+/**
+ * Ancho (m) a encuadrar para un piso: la diagonal de su modelo, porque la cámara lo mira
+ * en diagonal. Se mide una sola vez (al cargar, antes de que las animaciones muevan nada).
+ * undefined si no hay GLB.
+ */
+function floorWidth(asset) {
+  if (!asset || asset.isPlaceholder) return undefined;
+  if (asset.viewWidth === undefined) {
+    const size = new THREE.Box3().setFromObject(asset.object).getSize(new THREE.Vector3());
+    asset.viewWidth = Math.hypot(size.x, size.z);
+  }
+  return asset.viewWidth;
+}
+
+/**
+ * Cuando un piso completo (capa-N.glb) carga:
+ *  - se oculta la sala equivalente de torre.glb (si no, habría dos juegos de paredes), y
+ *  - se ocultan los dispositivos provisionales de ese piso (el .glb ya trae los reales).
+ * La cápsula no se toca: recorre todos los pisos.
+ */
+function applyFloorModels(assets) {
+  const tower = assets.get('torre');
+  for (const floorAsset of assets.values()) {
+    const { entry } = floorAsset;
+    if (!entry.towerNode) continue;
+    if (floorAsset.isPlaceholder) {
+      floorAsset.superseded = true; // piso sin GLB: no tiene figura propia, no se lista
+      continue;
+    }
+    floorWidth(floorAsset);
+    const shell = tower?.isPlaceholder ? null : tower?.object.getObjectByName(entry.towerNode);
+    if (shell) shell.visible = false;
+    for (const other of assets.values()) {
+      if (other === floorAsset || other.entry.id === 'capsula') continue;
+      if (other.entry.floor === entry.floor && other.isPlaceholder) {
+        other.object.visible = false;
+        other.superseded = true;
+      }
+    }
+  }
 }
 
 /**

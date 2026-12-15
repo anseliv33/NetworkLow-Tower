@@ -7,6 +7,7 @@ para reemplazar un modelo: basta con usar el nombre de archivo que indica `src/d
 | Carpeta | Contenido | Responsable |
 | --- | --- | --- |
 | `models/tower/` | Torre modular de siete pisos | Modelado |
+| `models/floors/` | Un piso completo por capa (`capa-1.glb` … `capa-7.glb`): sala + dispositivos + animaciones | Modelado |
 | `models/devices/` | Cápsula, cable, switch, router, firewall, segmento TCP, túnel de sesión, módulo TLS, servidor | Modelado / Rigging |
 | `models/characters/` | Usuario emisor, administrador de red, manos articuladas | Rigging |
 | `models/external/` | Rack, estación de trabajo, cables, monitor, silla (modelos externos optimizados) | Modelado |

@@ -82,11 +82,15 @@ export class CameraRig {
     return this.#orbitView([0, TOWER_TOP / 2 + 2, 0], this.fitDistance(29, 16));
   }
 
-  /** Vista enfocada en un piso, desde el lado donde están los dispositivos (+x, +z). */
-  viewFloor(floor) {
+  /**
+   * Vista enfocada en un piso, desde el lado donde están los dispositivos (+x, +z).
+   * `width`: ancho a encuadrar en metros (cada sala de Torre_OSI.blend mide ≈ 4,5 m;
+   * main.js pasa el ancho real del modelo del piso si lo hay).
+   */
+  viewFloor(floor, width = 6.5) {
     const y = floorCenterY(floor);
     // Dirección casi horizontal: la cámara queda bajo la losa del piso superior.
-    return this.#orbitView([1.2, y - 0.4, 0.6], Math.max(this.fitDistance(5, 12), 11), [0.75, 0.1, 0.66]);
+    return this.#orbitView([0, y - 0.3, 0], Math.max(this.fitDistance(4, width), 7), [0.75, 0.12, 0.66]);
   }
 
   /** Vista de la transmisión: toda la columna central. */
