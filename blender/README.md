@@ -12,5 +12,6 @@ Las copias de seguridad `*.blend1` están en `.gitignore`. Los nombres se copiar
 El sitio **no** lee estos archivos: usa los `.glb` exportados en `public/assets/models/`
 (ver "Cómo integrar modelos de Blender" en el README principal y `public/assets/models/floors/README.md`).
 
-> `Capa_1_Nivel_Fisico.blend` se guardó 18 minutos después de exportar su `.glb` (el recorrido de la
-> fibra óptica cambió un poco). El sitio usa el `.glb` tal como se entregó; re-exportarlo para incluir ese cambio.
+Para re-exportar: **Archivo → Exportar → glTF 2.0**, formato *glTF Binary (.glb)*, con las opciones por
+defecto (sin aplicar modificadores). Con esas opciones, `Capa_1_Nivel_Fisico.blend` da un `.glb` idéntico al
+que está en `public/assets/models/floors/capa-1.glb` (comprobado con Blender 5.3).
