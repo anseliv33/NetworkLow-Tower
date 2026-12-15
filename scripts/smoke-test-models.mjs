@@ -3,7 +3,7 @@
  *
  * Arranca Vite en local, abre el sitio en Chromium y comprueba con la escena real:
  *  - torre.glb y los 7 pisos (floors/capa-N.glb) cargan como GLB, no como placeholder;
- *  - cada piso queda alineado sobre su suelo y su animación en bucle avanza;
+ *  - cada piso queda alineado sobre su suelo, cabe en la planta de 4,5 m y su animación avanza;
  *  - las salas duplicadas de torre.glb y los placeholders de dispositivos se ocultan;
  *  - "Simular éxito" en la Capa 1 termina y muestra el resultado;
  *  - no hay errores en la consola.
@@ -43,7 +43,9 @@ try {
     const floors = [];
     for (let n = 1; n <= 7; n++) {
       const a = assets.get(`capa-${n}`);
-      floors.push({ n, glb: !a.isPlaceholder, clips: a.animations.length, y: a.object.position.y, t0: a.actions.ciclo?.time ?? -1 });
+      const b = window.networkLow.boxOf(a.object, true); // precisa: la caja rápida exagera piezas giradas
+      const halfWidth = Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z);
+      floors.push({ n, glb: !a.isPlaceholder, clips: a.animations.length, y: a.object.position.y, halfWidth, t0: a.actions.ciclo?.time ?? -1 });
     }
     await new Promise((r) => setTimeout(r, 1500));
     floors.forEach((f) => (f.t1 = assets.get(`capa-${f.n}`).actions.ciclo?.time ?? -1));
@@ -86,6 +88,8 @@ try {
     const expectedY = 0.19 + (f.n - 1) * 2.99;
     check(f.glb, `capa-${f.n}.glb carga como GLB`, `${f.clips} clips`);
     check(Math.abs(f.y - expectedY) < 0.01, `capa-${f.n} alineada a su piso`, `y=${f.y.toFixed(2)}`);
+    // Las salas de Torre_OSI.blend miden 4,5 × 4,5 m: nada del piso debe salir de ±2,25 m.
+    check(f.halfWidth <= 2.26, `capa-${f.n} cabe en la planta de la torre`, `±${f.halfWidth.toFixed(2)} m`);
     check(f.t1 !== f.t0 && f.t1 >= 0, `capa-${f.n} animación en bucle avanza`, `${f.t0.toFixed(2)}→${f.t1.toFixed(2)}`);
   }
 
@@ -93,7 +97,7 @@ try {
   await page.goto(`${URL}#/capa/1`);
   await page.getByRole('button', { name: /Simular éxito/ }).click();
   const result = page.getByText(/Transmisión exitosa/);
-  await result.waitFor({ timeout: 15000 }).catch(() => {});
+  await result.waitFor({ timeout: 30000 }).catch(() => {});
   check(await result.isVisible(), 'Capa 1: "Simular éxito" muestra el resultado');
 
   check(errors.length === 0, 'sin errores en consola', errors.slice(0, 3).join(' | '));

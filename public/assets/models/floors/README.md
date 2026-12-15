@@ -8,7 +8,7 @@
 | `capa-4.glb` | `Capa_4_Transporte.blend` | Aparato central, segmentación, canales TCP/UDP |
 | `capa-5.glb` | `Capa_5_Sesion.blend` | Terminales de sesión, canal, indicador de estado |
 | `capa-6.glb` | `Capa_6_Presentacion.blend` | Datos en bruto, arco de cifrado, procesador, datos cifrados |
-| `capa-7.glb` | `Capa_7_Aplicacion.blend` | Terminales, flujo solicitud/respuesta, gateway API, servicios |
+| `capa-7.glb` | `Capa_7_Aplicacion.blend` | Terminales, flujo solicitud/respuesta, gateway API, servicios (ajustado a 4,5 m, ver `blender/README.md`) |
 
 Cada archivo trae su propia sala (nodo `Piso_1_Fisica`, 4,5 × 4,5 × 3 m). El sitio:
 
@@ -16,6 +16,9 @@ Cada archivo trae su propia sala (nodo `Piso_1_Fisica`, 4,5 × 4,5 × 3 m). El s
   altura se exportó en Blender (la mayoría está en z = 4,74; la capa 2 en z = 3,17);
 - **oculta** la sala equivalente de `tower/torre.glb` y los dispositivos provisionales de ese piso;
 - **reproduce en bucle** todas las acciones del archivo juntas, como un solo clip (`loopAll`).
+
+Todas las salas miden 4,5 × 4,5 m, como las de `Torre_OSI.blend`; `npm run smoke:models` falla si algún
+piso se sale de esa planta.
 
 Al re-exportar: **glTF Binary (.glb)**, +Y Up, con animaciones. Mantener el nodo `Piso_1_Fisica`
 (o cambiar `alignTo` en `src/data/assetManifest.js`).
