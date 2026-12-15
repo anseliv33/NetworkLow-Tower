@@ -36,6 +36,8 @@ async function boot() {
   setupEnvironment(sm.scene);
   const cameraRig = new CameraRig(sm.camera, sm.renderer.domElement, sm);
   trackInsets(sm);
+  // La pantalla de carga tapa la escena: dibujarla detrás solo le quita fluidez a la página.
+  sm.paused = true;
   sm.start();
 
   const assets = await loadAll(MODELS, setProgress);
@@ -44,6 +46,8 @@ async function boot() {
     sm.addMixer(asset.mixer);
   }
   applyFloorModels(assets);
+  // Compila los shaders ahora (con la barra de carga visible) y no en el primer cuadro tras "Comenzar".
+  await sm.renderer.compileAsync(sm.scene, sm.camera);
 
   const tower = new TowerInteraction(sm, { onFloorClick: (n) => navigate(`#/capa/${n}`) });
   const capsule = new Capsule(sm, assets.get('capsula'), 7);
@@ -96,6 +100,7 @@ async function boot() {
       ? `Listo · ${shown.length - placeholders} modelos finales, ${placeholders} provisionales`
       : `Listo · ${shown.length} modelos cargados`,
   );
+  sm.paused = false; // la escena aparece mientras la pantalla de carga se desvanece
   startRouter();
 }
 
