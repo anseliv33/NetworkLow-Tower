@@ -42,6 +42,7 @@ async function boot() {
 
   const assets = await loadAll(MODELS, setProgress);
   for (const asset of assets.values()) {
+    if (asset.linked) continue; // ya está en la escena, dentro de su piso
     sm.scene.add(asset.object);
     sm.addMixer(asset.mixer);
   }
@@ -126,13 +127,14 @@ function floorWidth(asset) {
  */
 function applyFloorModels(assets) {
   const tower = assets.get('torre');
+  // Un placeholder vacío (tipo 'none') no tiene nada que mostrar ni que listar.
+  for (const a of assets.values()) {
+    if (a.isPlaceholder && a.entry.placeholder?.type === 'none') a.superseded = true;
+  }
   for (const floorAsset of assets.values()) {
     const { entry } = floorAsset;
     if (!entry.towerNode) continue;
-    if (floorAsset.isPlaceholder) {
-      floorAsset.superseded = true; // piso sin GLB: no tiene figura propia, no se lista
-      continue;
-    }
+    if (floorAsset.isPlaceholder) continue; // piso sin GLB: ya marcado arriba
     floorWidth(floorAsset);
     const shell = tower?.isPlaceholder ? null : tower?.object.getObjectByName(entry.towerNode);
     if (shell) shell.visible = false;

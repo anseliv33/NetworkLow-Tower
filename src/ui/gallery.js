@@ -35,7 +35,7 @@ export function renderGallery({ assets, cameraRig }) {
           <p class="muted">${esc(entry.author ?? '')}${entry.floor ? ` · Piso ${entry.floor}` : ''}${
             animations.length ? ` · ${animations.length} animación(es)` : ''
           }</p>
-          <code class="gallery__file">models/${esc(entry.file)}</code>
+          <code class="gallery__file">${esc(fileLabel(entry, isPlaceholder, assets))}</code>
           <button class="btn btn--small" type="button" data-view="${entry.id}">Ver</button>
         </li>`,
         )
@@ -50,6 +50,14 @@ export function renderGallery({ assets, cameraRig }) {
     if (!id) return;
     const asset = assets.get(id);
     if (id === 'torre') cameraRig.viewHome();
+    else if (asset.linked) cameraRig.viewPart(asset.parts);
     else cameraRig.viewObject(asset.object);
   });
+}
+
+/** Archivo de donde sale el modelo; para un dispositivo dentro de un piso, el piso y el objeto. */
+function fileLabel(entry, isPlaceholder, assets) {
+  if (!entry.partOf) return `models/${entry.file}`;
+  const host = `models/${assets.get(entry.partOf).entry.file}`;
+  return isPlaceholder ? host : `${host} › ${entry.nodes[0]}${entry.nodes.length > 1 ? ` (+${entry.nodes.length - 1})` : ''}`;
 }

@@ -98,6 +98,20 @@ export class CameraRig {
     return this.#orbitView([0, TOWER_TOP / 2, 0], this.fitDistance(24, 13), [0.62, 0.3, 0.72]);
   }
 
+  /**
+   * Encuadra uno o varios objetos que están dentro de un piso (galería): misma dirección
+   * casi horizontal que viewFloor(), así la cámara entra por el lado abierto de la sala
+   * y no queda por encima de la losa del piso superior.
+   */
+  viewPart(objects) {
+    const box = new THREE.Box3();
+    for (const o of objects) box.expandByObject(o);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const dist = Math.max(this.fitDistance(size.y + 0.6, Math.hypot(size.x, size.z) + 0.6), 4);
+    return this.#orbitView(center.toArray(), dist, [0.75, 0.12, 0.66]);
+  }
+
   /** Encuadra un objeto cualquiera (galería). */
   viewObject(object) {
     const box = new THREE.Box3().setFromObject(object);

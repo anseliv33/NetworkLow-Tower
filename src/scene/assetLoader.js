@@ -9,6 +9,8 @@
  * desarrollo de Vite) responden con index.html cuando un archivo no existe; así
  * detectamos ese caso sin romper la escena.
  *
+ * Las entradas con `partOf` no se descargan: se enlazan a nodos de otro GLB (ver linkPart).
+ *
  * Los clips de animación exportados desde Blender (Action / NLA) quedan en
  * `asset.actions[nombreDelClip]`, listos para reproducirse con playClip().
  */
@@ -98,16 +100,46 @@ async function loadOne(entry) {
     }
     console.info(`[assets] ${entry.id}: GLB cargado (${gltf.animations.length} clips)`);
   } else {
-    object = createPlaceholder(entry.placeholder);
     console.info(`[assets] ${entry.id}: no se encontró ${entry.file}, usando placeholder`);
+    return placeholderAsset(entry);
   }
 
+  finishObject(entry, object);
+  return { entry, object, mixer, actions, isPlaceholder: false, animations: gltf.animations };
+}
+
+function finishObject(entry, object) {
   if (entry.scale) object.scale.setScalar(entry.scale);
   object.name = entry.id;
   object.userData.assetId = entry.id;
   placeAsset(entry, object);
+}
 
-  return { entry, object, mixer, actions, isPlaceholder: !gltf, animations: gltf?.animations ?? [] };
+function placeholderAsset(entry) {
+  const object = createPlaceholder(entry.placeholder);
+  finishObject(entry, object);
+  return { entry, object, mixer: null, actions: {}, isPlaceholder: true, animations: [] };
+}
+
+/**
+ * Entrada con `partOf`: no tiene archivo propio, apunta a objetos que ya están dentro de
+ * otro GLB (p. ej. el switch dentro de capa-2.glb). `object` queda como el primer nodo,
+ * `parts` como todos; esos nodos siguen siendo hijos de su piso (no se vuelven a añadir a
+ * la escena). Si el GLB anfitrión no cargó o falta un nodo, se usa su placeholder.
+ */
+function linkPart(entry, loaded) {
+  const host = loaded.get(entry.partOf);
+  if (!host || host.isPlaceholder) return placeholderAsset(entry);
+  // GLTFLoader limpia los nombres de Blender (quita '.', ':', '/', '[', ']' y cambia espacios por '_').
+  const parts = entry.nodes.map((n) =>
+    host.object.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)),
+  );
+  const missing = entry.nodes.filter((_, i) => !parts[i]);
+  if (missing.length) {
+    console.warn(`[assets] ${entry.id}: ${entry.partOf} no tiene ${missing.join(', ')}, usando placeholder`);
+    return placeholderAsset(entry);
+  }
+  return { entry, object: parts[0], parts, linked: true, mixer: null, actions: {}, isPlaceholder: false, animations: [] };
 }
 
 /**
@@ -119,14 +151,20 @@ async function loadOne(entry) {
 export async function loadAll(manifest, onProgress = () => {}) {
   let done = 0;
   onProgress(0, manifest.length);
-  const results = await Promise.all(
-    manifest.map(async (entry) => {
+  const files = await Promise.all(
+    manifest.filter((e) => !e.partOf).map(async (entry) => {
       const asset = await loadOne(entry);
       onProgress(++done, manifest.length);
       return asset;
     }),
   );
-  return new Map(results.map((a) => [a.entry.id, a]));
+  const loaded = new Map(files.map((a) => [a.entry.id, a]));
+  for (const entry of manifest.filter((e) => e.partOf)) {
+    loaded.set(entry.id, linkPart(entry, loaded));
+    onProgress(++done, manifest.length);
+  }
+  // Mismo orden que el manifiesto (la galería lo usa).
+  return new Map(manifest.map((e) => [e.id, loaded.get(e.id)]));
 }
 
 /**
