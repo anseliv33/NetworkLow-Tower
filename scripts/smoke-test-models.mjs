@@ -37,6 +37,8 @@ try {
   await page.goto(URL);
   await page.getByRole('button', { name: 'Comenzar' }).waitFor({ timeout: 60000 });
   await page.waitForFunction(() => window.networkLow?.assets, null, { timeout: 60000 });
+  // La escena está en pausa detrás de la pantalla de carga: se arranca antes de medir animaciones.
+  await page.getByRole('button', { name: 'Comenzar' }).click();
 
   const state = await page.evaluate(async () => {
     const { assets } = window.networkLow;
@@ -93,7 +95,6 @@ try {
     check(f.t1 !== f.t0 && f.t1 >= 0, `capa-${f.n} animación en bucle avanza`, `${f.t0.toFixed(2)}→${f.t1.toFixed(2)}`);
   }
 
-  await page.getByRole('button', { name: 'Comenzar' }).click();
   await page.goto(`${URL}#/capa/1`);
   await page.getByRole('button', { name: /Simular éxito/ }).click();
   const result = page.getByText(/Transmisión exitosa/);

@@ -19,6 +19,8 @@ export class SceneManager {
     this.timer = new THREE.Timer(); // mide el tiempo entre cuadros
     this.updaters = new Set();
     this.mixers = new Set();
+    /** Si es true no se dibuja nada (p. ej. mientras la pantalla de carga tapa la escena). */
+    this.paused = false;
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -98,6 +100,7 @@ export class SceneManager {
   start() {
     this.renderer.setAnimationLoop((timestamp) => {
       this.timer.update(timestamp);
+      if (this.paused) return;
       const dt = Math.min(this.timer.getDelta(), 0.1);
       const elapsed = this.timer.getElapsed();
       for (const m of this.mixers) m.update(dt);
