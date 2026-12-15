@@ -48,7 +48,11 @@ async function boot() {
   const tower = new TowerInteraction(sm, { onFloorClick: (n) => navigate(`#/capa/${n}`) });
   const capsule = new Capsule(sm, assets.get('capsula'), 7);
   const ctx = { sm, assets, cameraRig, tower, capsule };
-  window.networkLow = ctx; // útil para depurar desde la consola del navegador
+  // Útil para depurar desde la consola del navegador (y para scripts/smoke-test-models.mjs).
+  window.networkLow = {
+    ...ctx,
+    boxOf: (object, precise = false) => new THREE.Box3().setFromObject(object, precise),
+  };
 
   initNav();
   initScenarios(ctx);
