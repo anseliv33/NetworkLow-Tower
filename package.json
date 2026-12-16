@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "smoke:models": "node scripts/smoke-test-models.mjs"
+    "smoke:models": "node scripts/smoke-test-models.mjs",
+    "smoke:fallos": "node scripts/smoke-test-fallos.mjs",
+    "export:fallos": "node scripts/export-fallos.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

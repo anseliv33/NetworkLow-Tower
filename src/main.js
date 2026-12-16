@@ -24,6 +24,7 @@ import { setupEnvironment } from './scene/lights.js';
 import { SceneManager } from './scene/SceneManager.js';
 import { TowerInteraction } from './scene/tower.js';
 import { renderCredits } from './ui/credits.js';
+import { loadFailCinematic } from './ui/failCinematic.js';
 import { renderGallery } from './ui/gallery.js';
 import { renderHome } from './ui/home.js';
 import { renderLayer } from './ui/layerPanel.js';
@@ -78,6 +79,7 @@ async function boot() {
         renderLayer(route.layer);
         cameraRig.viewFloor(route.layer, floorWidth(assets.get(`capa-${route.layer}`)));
         capsule.moveTo(route.layer);
+        loadFailCinematic(route.layer); // se descarga de antemano: "Simular fallo" abre al instante
         break;
       case 'transmision':
         renderTransmission(ctx);
