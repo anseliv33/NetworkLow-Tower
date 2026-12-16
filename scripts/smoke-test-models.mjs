@@ -7,6 +7,7 @@
  *  - las salas duplicadas de torre.glb y los placeholders de dispositivos se ocultan;
  *  - cada dispositivo de la galería (entradas `partOf`) apunta a objetos reales de su piso,
  *    y "Ver" lleva la cámara a ese objeto sin subirla por encima del piso;
+ *  - los personajes y modelos externos sin .glb no muestran nada (escena, galería, créditos);
  *  - "Simular éxito" en la Capa 1 termina y muestra el resultado;
  *  - no hay errores en la consola.
  * Imprime PASS/FAIL por comprobación y sale con código 1 si alguna falla.
@@ -81,8 +82,13 @@ try {
       return { id: a.entry.id, ok: !!a.linked && a.parts.length === a.entry.nodes.length && a.parts.every(inHost) };
     });
     const tower = assets.get('torre');
+    // Lo único provisional que puede verse es la cápsula (aún sin capsula.glb).
+    const visibleStandIns = [...assets.values()]
+      .filter((a) => a.isPlaceholder && a.entry.id !== 'capsula' && a.object.visible && !a.superseded)
+      .map((a) => a.entry.id);
     return {
       devices,
+      visibleStandIns,
       clashes,
       towerGlb: !tower.isPlaceholder,
       hiddenShells: tower.object.children.filter((o) => !o.visible).length,
@@ -107,7 +113,12 @@ try {
   const badDevices = state.devices.filter((d) => !d.ok).map((d) => d.id);
   check(state.devices.length > 0 && badDevices.length === 0, 'dispositivos de la galería enlazados a su piso', badDevices.length ? badDevices.join(', ') : `${state.devices.length} dispositivos`);
 
+  check(state.visibleStandIns.length === 0, 'sin figuras provisionales fuera de la torre', state.visibleStandIns.join(', '));
+
   await page.goto(`${URL}#/galeria`);
+  await page.locator('[data-view]').first().waitFor();
+  const reserved = await page.locator('.badge--personaje, .badge--externo').count();
+  check(reserved === 0, 'Galería: sin tarjetas de personajes ni externos sin modelo', `${reserved} tarjetas`);
   // Sondeo con temporizador: el predeterminado (por cuadro) se queda sin cuadros en Chromium sin GPU.
   const settled = () => page.waitForFunction(() => window.networkLow.cameraRig.flight === null, null, { timeout: 60000, polling: 250 });
   await settled(); // primero termina el vuelo a la vista general de la galería
@@ -123,6 +134,11 @@ try {
   check(view.dist < 0.05, 'Galería: "Ver" encuadra el switch del piso 2', `objetivo a ${view.dist.toFixed(2)} m`);
   // Debajo de la losa del piso 3 (y ≈ 6,17): si no, el techo taparía el dispositivo.
   check(view.camY < 0.19 + 2 * 2.99, 'Galería: la cámara queda dentro de la altura del piso 2', `y=${view.camY.toFixed(2)}`);
+
+  await page.goto(`${URL}#/creditos`);
+  await page.getByRole('heading', { name: 'Créditos' }).waitFor();
+  const licences = await page.getByRole('heading', { name: 'Modelos externos y licencias' }).count();
+  check(licences === 0, 'Créditos: sin tabla de licencias vacía');
 
   await page.goto(`${URL}#/capa/1`);
   await page.getByRole('button', { name: /Simular éxito/ }).click();

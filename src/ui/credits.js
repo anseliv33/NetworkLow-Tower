@@ -3,8 +3,9 @@ import { MODELS } from '../data/assetManifest.js';
 import { PROJECT, TEAM, TOOLS } from '../data/credits.js';
 import { esc, setPanel } from './panel.js';
 
-export function renderCredits() {
-  const external = MODELS.filter((m) => m.category === 'Externo');
+export function renderCredits({ assets }) {
+  // Solo los modelos externos que ya están en el sitio (con su .glb), no los huecos reservados.
+  const external = MODELS.filter((m) => m.category === 'Externo' && !assets.get(m.id)?.isPlaceholder);
   setPanel(`
     <p class="eyebrow">${esc(PROJECT.course)}</p>
     <h2 class="panel__title">Créditos</h2>
@@ -20,6 +21,9 @@ export function renderCredits() {
     <h3 class="panel__subtitle">Herramientas</h3>
     <ul class="bullets">${TOOLS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 
+    ${
+      external.length
+        ? `
     <h3 class="panel__subtitle">Modelos externos y licencias</h3>
     <table class="table">
       <thead><tr><th>Modelo</th><th>Autor / fuente</th><th>Licencia</th></tr></thead>
@@ -29,5 +33,8 @@ export function renderCredits() {
           .join('')}
       </tbody>
     </table>
+  `
+        : ''
+    }
   `);
 }

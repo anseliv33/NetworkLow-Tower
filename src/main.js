@@ -88,7 +88,7 @@ async function boot() {
         cameraRig.viewHome();
         break;
       case 'creditos':
-        renderCredits();
+        renderCredits(ctx);
         cameraRig.viewHome();
         break;
     }
@@ -129,7 +129,10 @@ function applyFloorModels(assets) {
   const tower = assets.get('torre');
   // Un placeholder vacío (tipo 'none') no tiene nada que mostrar ni que listar.
   for (const a of assets.values()) {
-    if (a.isPlaceholder && a.entry.placeholder?.type === 'none') a.superseded = true;
+    if (a.isPlaceholder && a.entry.placeholder?.type === 'none') {
+      a.superseded = true;
+      a.object.visible = false;
+    }
   }
   for (const floorAsset of assets.values()) {
     const { entry } = floorAsset;

@@ -413,6 +413,10 @@ export const MODELS = [
     author: 'Angie Valdés / César Aedo (rigging)',
   },
 
+  // ---------- Personajes y modelos externos ----------
+  // Todavía no hay archivos para estos. No se muestra nada en su lugar (ni en la escena,
+  // ni en la galería, ni en créditos); basta con copiar el .glb en la ruta de `file`
+  // para que aparezca.
   // ---------- Personajes ----------
   {
     id: 'usuario-emisor',
@@ -422,7 +426,7 @@ export const MODELS = [
     floor: null,
     position: [-7.5, 0, 4],
     rotationY: 60,
-    placeholder: { type: 'human', color: '#38bdf8' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'MakeHuman + Mixamo (César Aedo)',
   },
   {
@@ -433,7 +437,7 @@ export const MODELS = [
     floor: null,
     position: [7.5, 0, 4],
     rotationY: -60,
-    placeholder: { type: 'human', color: '#fbbf24' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'MakeHuman + Rigify (César Aedo)',
   },
   {
@@ -443,7 +447,7 @@ export const MODELS = [
     file: 'characters/manos.glb',
     floor: null,
     position: [-6.2, 1.1, 5.6],
-    placeholder: { type: 'hands', color: '#f5c6a5' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Rigify (César Aedo)',
   },
 
@@ -456,7 +460,7 @@ export const MODELS = [
     floor: 1,
     position: [-2.8, 0, 1.4],
     rotationY: 60,
-    placeholder: { type: 'box', size: [0.9, 2.2, 0.9], color: '#334155' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Externo',
     license: 'Pendiente de registrar',
   },
@@ -468,7 +472,7 @@ export const MODELS = [
     floor: null,
     position: [8.5, 0, 6],
     rotationY: -60,
-    placeholder: { type: 'box', size: [1.8, 0.8, 0.9], color: '#475569' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Externo',
     license: 'Pendiente de registrar',
   },
@@ -480,7 +484,7 @@ export const MODELS = [
     floor: null,
     position: [8.6, 0.8, 6],
     rotationY: -60,
-    placeholder: { type: 'box', size: [1, 0.65, 0.08], color: '#0f172a' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Externo',
     license: 'Pendiente de registrar',
   },
@@ -492,7 +496,7 @@ export const MODELS = [
     floor: null,
     position: [7.6, 0, 7.1],
     rotationY: -60,
-    placeholder: { type: 'box', size: [0.6, 1, 0.6], color: '#1e293b' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Externo',
     license: 'Pendiente de registrar',
   },
@@ -503,7 +507,7 @@ export const MODELS = [
     file: 'external/cables.glb',
     floor: 1,
     position: [-2.2, 0.05, 2.4],
-    placeholder: { type: 'cable', color: '#94a3b8' },
+    placeholder: { type: 'none' }, // sin figura provisional: aparece solo cuando exista el .glb
     author: 'Externo',
     license: 'Pendiente de registrar',
   },
