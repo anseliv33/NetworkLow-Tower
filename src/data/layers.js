@@ -28,10 +28,10 @@ export const LAYERS = [
           'El cliente envía una petición (por ejemplo GET /index.html). El servidor encuentra el recurso y responde con el código de estado 200, que indica éxito, junto con el contenido solicitado.',
       },
       fail: {
-        title: 'HTTP 404 / 500',
-        description: 'Recurso no encontrado o error interno del servidor.',
+        title: 'Servicio no disponible (HTTP 503)',
+        description: 'El servicio de la API se detiene y el gateway responde HTTP 503 al cliente.',
         explanation:
-          'Un 404 indica que la ruta solicitada no existe en el servidor (error del lado del cliente, familia 4xx). Un 500 indica que el servidor falló al procesar la petición (familia 5xx). En ambos casos la comunicación de red funcionó: el fallo está en la aplicación.',
+          'Un primer GET /api/datos recibe 200 OK. Luego el proceso de la API se detiene inesperadamente: ante el siguiente GET, el gateway detecta que el servicio está inactivo y devuelve HTTP 503 Service Unavailable (familia 5xx, error del lado del servidor). La red sigue disponible; el que está caído es el servicio web. Solución: restablecer el servicio o reintentar más tarde.',
       },
     },
   },
@@ -54,10 +54,10 @@ export const LAYERS = [
           'Cliente y servidor acuerdan versión y algoritmos (handshake). El cliente valida el certificado digital del servidor y ambos derivan una clave de sesión con la que cifran los datos.',
       },
       fail: {
-        title: 'Certificado inválido',
-        description: 'El certificado digital no es válido y se impide la conexión segura.',
+        title: 'Clave de cifrado incorrecta',
+        description: 'El receptor intenta descifrar con una clave distinta a la del emisor.',
         explanation:
-          'Si el certificado está vencido, fue emitido para otro dominio o no está firmado por una autoridad de confianza, el cliente aborta el handshake. Sin cifrado acordado, los datos no se envían.',
+          'El emisor cifra los datos con la clave K1, pero la clave del receptor cambió inesperadamente a K2. Los datos cifrados llegan completos, pero al descifrarlos con K2 ≠ K1 no se recupera el mensaje original: el descifrado se rechaza y los datos quedan bloqueados. Solución: restablecer la clave correcta en ambos extremos.',
       },
     },
   },
@@ -80,10 +80,10 @@ export const LAYERS = [
           'Ambos extremos acuerdan abrir un diálogo, sincronizan su estado y mantienen la sesión activa mientras intercambian información.',
       },
       fail: {
-        title: 'Tiempo de espera excedido',
-        description: 'La sesión expira por inactividad o falta de respuesta.',
+        title: 'Sesión desincronizada',
+        description: 'Un extremo pierde el estado de la sesión y rechaza continuarla.',
         explanation:
-          'Si un extremo no responde dentro del tiempo límite (timeout), la sesión se cierra para liberar recursos. Para continuar hay que establecer una nueva sesión.',
+          'Las terminales A y B intercambian datos en la sesión 42 y guardan el punto de sincronización CP 02. Entonces B se reinicia y pierde el estado: cuando A intenta continuar la sesión 42 desde CP 02, B ya no la reconoce y rechaza la petición. Solución: restablecer la sesión o resincronizarla desde un punto de control común.',
       },
     },
   },
@@ -106,10 +106,10 @@ export const LAYERS = [
           'El cliente envía SYN, el servidor responde SYN-ACK y el cliente confirma con ACK. A partir de ahí ambos conocen los números de secuencia y pueden transmitir de forma confiable.',
       },
       fail: {
-        title: 'Puerto cerrado / retransmisión',
-        description: 'El puerto destino está cerrado o se pierden segmentos.',
+        title: 'Segmento perdido / retransmisión',
+        description: 'Un segmento TCP se pierde en el camino y el emisor lo retransmite.',
         explanation:
-          'Si nadie escucha en el puerto, el servidor responde RST y la conexión se rechaza. Si un segmento se pierde, el emisor no recibe el ACK y lo retransmite al vencer su temporizador.',
+          'El segmento 1 (SEQ 1000) llega y el receptor confirma con ACK 1100. El segmento 2 (SEQ 1100) se pierde en tránsito: como no llega su ACK, expira el temporizador de retransmisión (RTO) y TCP reenvía los bytes pendientes desde 1100. Esta vez llega ACK 1200 y la entrega se recupera. UDP, en cambio, no retransmite: ese dato se perdería.',
       },
     },
   },
@@ -134,10 +134,10 @@ export const LAYERS = [
           'El router consulta su tabla de enrutamiento con la IP destino, elige la mejor ruta, decrementa el TTL y reenvía el paquete por la interfaz correspondiente.',
       },
       fail: {
-        title: 'TTL agotado / bloqueo de firewall',
-        description: 'El TTL llega a 0 o una regla del firewall bloquea el tráfico.',
+        title: 'Red de destino inalcanzable',
+        description: 'El router no tiene ruta hacia la red destino y descarta el paquete.',
         explanation:
-          'Cada router resta 1 al TTL (Time To Live). Si llega a 0 el paquete se descarta y se avisa con ICMP "Time Exceeded", lo que evita bucles infinitos. Un firewall también puede descartar el paquete si una regla lo prohíbe.',
+          'El router R1 pierde la ruta hacia 192.168.30.0/24 de su tabla de enrutamiento. Cuando llega un paquete para 192.168.30.20 no hay ruta específica ni ruta predeterminada, así que lo descarta y avisa al origen con ICMP tipo 3, código 0 (Destination Network Unreachable). Los cables y puertos siguen activos: la falla es de enrutamiento, no física.',
       },
     },
   },
@@ -186,10 +186,10 @@ export const LAYERS = [
           'Los bits se codifican como pulsos que llegan al otro extremo sin distorsión suficiente para confundir un 0 con un 1.',
       },
       fail: {
-        title: 'Interferencia / cable desconectado',
-        description: 'Hay interferencia en el medio o el cable está desconectado.',
+        title: 'Cable desconectado',
+        description: 'El conector RJ45 se sale del puerto y se pierde el enlace físico.',
         explanation:
-          'El ruido electromagnético deforma la señal y el receptor interpreta bits erróneos. Si el cable se desconecta no hay enlace físico y ninguna capa superior puede comunicarse.',
+          'Con el cable Ethernet conectado, el receptor muestra el enlace activo (LED verde). Al salirse el conector RJ45 del puerto, deja de llegar la señal: el LED pasa a rojo y el equipo marca "conexión perdida". Sin medio físico no viajan bits, así que ninguna capa superior puede comunicarse hasta reconectar el cable.',
       },
     },
   },

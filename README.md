@@ -25,6 +25,8 @@ Para generar la versión final (estática):
 npm run build      # crea la carpeta dist/
 npm run preview    # sirve dist/ en http://localhost:4173 para probarla
 npm run smoke:models  # prueba en Chromium que la torre y los 7 pisos (GLB) cargan y se animan
+npm run smoke:fallos  # prueba en Chromium "Simular fallo" en las 7 capas (cinemáticas de fallo)
+npm run export:fallos # re-exporta las cinemáticas de fallo desde blender/fallos/ (necesita Blender)
 ```
 
 La carpeta `dist/` se puede copiar a cualquier servidor web. **No se puede abrir con doble clic**
@@ -91,6 +93,25 @@ Convenciones de escala y posición:
 
 Los clips se crean en el Action Editor / NLA Editor de Blender; el nombre de la acción es el nombre del clip en el GLB.
 
+### Cinemáticas de fallo
+
+Al pulsar **"Simular fallo"** en una capa se abre un reproductor a pantalla completa con la animación de fallo
+de esa capa, vista desde la cámara animada en Blender (pausa, barra para adelantar o retroceder, **Repetir**,
+**Cerrar** o Esc). Al terminar se queda en el último cuadro (el resumen) hasta que el usuario cierre; entonces
+el panel muestra la explicación del fallo como antes.
+
+| Fuente (`blender/fallos/`) | Exportado a (`public/assets/models/fallos/`) |
+| --- | --- |
+| `Capa_1_Fallo.blend` … `Capa_7_Fallo.blend` | `capa-1-fallo.glb` … `capa-7-fallo.glb` |
+
+Son escenas propias (de 8 a 14 m de ancho, con su cámara, luces y textos), así que **no** se colocan dentro de la
+torre: se dibujan en un lienzo 16:9 aparte (`src/ui/failCinematic.js`). Para re-exportarlas tras cambiar un
+`.blend`: `npm run export:fallos` (o, para una sola,
+`blender -b blender/fallos/Capa_3_Fallo.blend --python blender/export_fallos.py -- public/assets/models/fallos/capa-3-fallo.glb`).
+No se exportan a mano desde el menú: el script hornea lo que glTF no guarda (restricción *Track To* de la cámara,
+lente u ortográfica animadas, visibilidad animada, el cable deformado por un *Hook*, los textos HUD hijos de la
+cámara) y comprime con Draco. Si falta el `.glb` de una capa, "Simular fallo" sigue funcionando sin cinemática.
+
 ## Eventos disponibles (para interactividad y audio)
 
 Los módulos se comunican con un bus de eventos (`src/core/eventBus.js`). Para agregar sonido u otros
@@ -107,6 +128,8 @@ bus.on('scenario:run', ({ layer, type }) => { /* reproducir tono u alarma */ });
 | `route:change` | `{ name, layer?, previous }` | Cambia la sección |
 | `scenario:run` | `{ layer, type }` (`'success'`/`'fail'`) | Se pulsa un botón de escenario |
 | `scenario:end` | `{ layer, type }` | Termina la respuesta visual del escenario |
+| `cinematic:start` | `{ layer }` | Empieza a reproducirse la cinemática de fallo de una capa |
+| `cinematic:end` | `{ layer }` | Se cierra el reproductor de la cinemática de fallo |
 | `capsule:move-start` | `{ from, to }` | La cápsula empieza a moverse |
 | `capsule:move-end` | `{ floor }` | La cápsula llega a un piso |
 | `transmission:start` | — | Empieza la transmisión completa |
