@@ -415,3 +415,107 @@
     padding: 3px;
   }
 }
+
+/* ---------- Cinemática de fallo (src/ui/failCinematic.js) ---------- */
+.cinematic {
+  position: fixed;
+  inset: 0;
+  z-index: 50; /* sobre barra, riel y panel; debajo de la pantalla de carga */
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 3vmin, 32px);
+  background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(6px);
+  animation: cinematic-in 0.25s ease-out;
+}
+.cinematic[hidden] {
+  display: none;
+}
+.cinematic__frame {
+  width: min(100%, 1280px);
+  height: 100%;
+  max-height: 860px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent, var(--fail));
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.cinematic__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cinematic__eyebrow {
+  color: var(--fail);
+}
+.cinematic__title {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+}
+.cinematic__stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cinematic__canvas {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+.cinematic__status {
+  position: absolute;
+  margin: 0;
+  color: var(--text-muted);
+}
+.cinematic__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cinematic__track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+  touch-action: none;
+}
+.cinematic__track:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.cinematic__bar {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--fail);
+}
+.cinematic__time {
+  min-width: 4.5em;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+@keyframes cinematic-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .cinematic {
+    padding: 0;
+  }
+  .cinematic__frame {
+    max-height: none;
+    border-radius: 0;
+    padding: 10px;
+  }
+}

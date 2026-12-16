@@ -25,7 +25,8 @@ const gltfLoader = new GLTFLoader();
 // los decodificadores y Vite los empaqueta automáticamente: funciona sin internet.
 gltfLoader.setDRACOLoader(new DRACOLoader());
 
-async function tryLoadGLB(url) {
+/** Descarga y lee un .glb. null si no existe (404 o el servidor responde con HTML). */
+export async function loadGLB(url) {
   const res = await fetch(url);
   const type = res.headers.get('content-type') ?? '';
   if (!res.ok || type.includes('text/html')) return null;
@@ -69,7 +70,7 @@ async function loadOne(entry) {
   const url = MODELS_BASE_URL + entry.file;
   let gltf = null;
   try {
-    gltf = await tryLoadGLB(url);
+    gltf = await loadGLB(url);
   } catch (err) {
     console.warn(`[assets] Error leyendo ${entry.file}:`, err);
   }
