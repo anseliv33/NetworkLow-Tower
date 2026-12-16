@@ -1,5 +1,7 @@
 # Personajes
 
+> **Todavía no hay archivos aquí.** Mientras falte el `.glb`, el sitio no muestra nada en su lugar (ni figura provisional, ni tarjeta en la galería). Al copiar el archivo con el nombre de la tabla, aparece solo en su posición del manifiesto.
+
 | Archivo | Modelo | Herramientas |
 | --- | --- | --- |
 | `usuario-emisor.glb` | Usuario emisor | MakeHuman + clips de Mixamo |
