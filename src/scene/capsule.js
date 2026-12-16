@@ -12,15 +12,15 @@ import { tween } from '../core/tween.js';
 import { floorBaseY } from '../data/assetManifest.js';
 import { playClip } from './assetLoader.js';
 
-const OFFSET_Y = 0.3;
-
 export class Capsule {
   constructor(sceneManager, asset, startFloor = 7) {
+    // Altura sobre el suelo de cada piso: la de `position` en el manifiesto.
+    this.offsetY = asset.entry.position?.[1] ?? 0.3;
     this.asset = asset;
     this.object = asset.object;
     this.floor = startFloor;
     this.moving = false;
-    this.object.position.set(0, floorBaseY(startFloor) + OFFSET_Y, 0);
+    this.object.position.set(0, floorBaseY(startFloor) + this.offsetY, 0);
     this.baseY = this.object.position.y;
 
     playClip(asset, 'flotar', { loop: true });
@@ -40,7 +40,7 @@ export class Capsule {
    */
   moveTo(floor, { secondsPerFloor = 0.55, signal } = {}) {
     if (this.trip?.floor === floor) return this.trip.promise;
-    const to = floorBaseY(floor) + OFFSET_Y;
+    const to = floorBaseY(floor) + this.offsetY;
     if (!this.trip && Math.abs(this.baseY - to) < 0.01) return Promise.resolve(true);
 
     this.trip?.controller.abort();

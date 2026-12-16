@@ -12,6 +12,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/panels.css';
 
+import * as THREE from 'three';
 import { bus } from './core/eventBus.js';
 import { navigate, startRouter } from './core/router.js';
 import { MODELS } from './data/assetManifest.js';
@@ -35,18 +36,28 @@ async function boot() {
   setupEnvironment(sm.scene);
   const cameraRig = new CameraRig(sm.camera, sm.renderer.domElement, sm);
   trackInsets(sm);
+  // La pantalla de carga tapa la escena: dibujarla detrás solo le quita fluidez a la página.
+  sm.paused = true;
   sm.start();
 
   const assets = await loadAll(MODELS, setProgress);
   for (const asset of assets.values()) {
+    if (asset.linked) continue; // ya está en la escena, dentro de su piso
     sm.scene.add(asset.object);
     sm.addMixer(asset.mixer);
   }
+  applyFloorModels(assets);
+  // Compila los shaders ahora (con la barra de carga visible) y no en el primer cuadro tras "Comenzar".
+  await sm.renderer.compileAsync(sm.scene, sm.camera);
 
   const tower = new TowerInteraction(sm, { onFloorClick: (n) => navigate(`#/capa/${n}`) });
   const capsule = new Capsule(sm, assets.get('capsula'), 7);
   const ctx = { sm, assets, cameraRig, tower, capsule };
-  window.networkLow = ctx; // útil para depurar desde la consola del navegador
+  // Útil para depurar desde la consola del navegador (y para scripts/smoke-test-models.mjs).
+  window.networkLow = {
+    ...ctx,
+    boxOf: (object, precise = false) => new THREE.Box3().setFromObject(object, precise),
+  };
 
   initNav();
   initScenarios(ctx);
@@ -65,7 +76,7 @@ async function boot() {
         break;
       case 'layer':
         renderLayer(route.layer);
-        cameraRig.viewFloor(route.layer);
+        cameraRig.viewFloor(route.layer, floorWidth(assets.get(`capa-${route.layer}`)));
         capsule.moveTo(route.layer);
         break;
       case 'transmision':
@@ -77,19 +88,67 @@ async function boot() {
         cameraRig.viewHome();
         break;
       case 'creditos':
-        renderCredits();
+        renderCredits(ctx);
         cameraRig.viewHome();
         break;
     }
   });
 
-  const placeholders = [...assets.values()].filter((a) => a.isPlaceholder).length;
+  const shown = [...assets.values()].filter((a) => !a.superseded);
+  const placeholders = shown.filter((a) => a.isPlaceholder).length;
   await waitForStart(
     placeholders
-      ? `Listo · ${assets.size - placeholders} modelos finales, ${placeholders} provisionales`
-      : `Listo · ${assets.size} modelos cargados`,
+      ? `Listo · ${shown.length - placeholders} modelos finales, ${placeholders} ${placeholders === 1 ? 'provisional' : 'provisionales'}`
+      : `Listo · ${shown.length} modelos cargados`,
   );
+  sm.paused = false; // la escena aparece mientras la pantalla de carga se desvanece
   startRouter();
+}
+
+/**
+ * Ancho (m) a encuadrar para un piso: la diagonal de su modelo, porque la cámara lo mira
+ * en diagonal. Se mide una sola vez (al cargar, antes de que las animaciones muevan nada).
+ * undefined si no hay GLB.
+ */
+function floorWidth(asset) {
+  if (!asset || asset.isPlaceholder) return undefined;
+  if (asset.viewWidth === undefined) {
+    const size = new THREE.Box3().setFromObject(asset.object).getSize(new THREE.Vector3());
+    asset.viewWidth = Math.hypot(size.x, size.z);
+  }
+  return asset.viewWidth;
+}
+
+/**
+ * Cuando un piso completo (capa-N.glb) carga:
+ *  - se oculta la sala equivalente de torre.glb (si no, habría dos juegos de paredes), y
+ *  - se ocultan los dispositivos provisionales de ese piso (el .glb ya trae los reales).
+ * La cápsula no se toca: recorre todos los pisos.
+ */
+function applyFloorModels(assets) {
+  const tower = assets.get('torre');
+  // Un placeholder vacío (tipo 'none') no tiene nada que mostrar ni que listar.
+  for (const a of assets.values()) {
+    if (a.isPlaceholder && a.entry.placeholder?.type === 'none') {
+      a.superseded = true;
+      a.object.visible = false;
+    }
+  }
+  for (const floorAsset of assets.values()) {
+    const { entry } = floorAsset;
+    if (!entry.towerNode) continue;
+    if (floorAsset.isPlaceholder) continue; // piso sin GLB: ya marcado arriba
+    floorWidth(floorAsset);
+    const shell = tower?.isPlaceholder ? null : tower?.object.getObjectByName(entry.towerNode);
+    if (shell) shell.visible = false;
+    for (const other of assets.values()) {
+      if (other === floorAsset || other.entry.id === 'capsula') continue;
+      if (other.entry.floor === entry.floor && other.isPlaceholder) {
+        other.object.visible = false;
+        other.superseded = true;
+      }
+    }
+  }
 }
 
 /**

@@ -82,16 +82,34 @@ export class CameraRig {
     return this.#orbitView([0, TOWER_TOP / 2 + 2, 0], this.fitDistance(29, 16));
   }
 
-  /** Vista enfocada en un piso, desde el lado donde están los dispositivos (+x, +z). */
-  viewFloor(floor) {
+  /**
+   * Vista enfocada en un piso, desde el lado donde están los dispositivos (+x, +z).
+   * `width`: ancho a encuadrar en metros (cada sala de Torre_OSI.blend mide ≈ 4,5 m;
+   * main.js pasa el ancho real del modelo del piso si lo hay).
+   */
+  viewFloor(floor, width = 6.5) {
     const y = floorCenterY(floor);
     // Dirección casi horizontal: la cámara queda bajo la losa del piso superior.
-    return this.#orbitView([1.2, y - 0.4, 0.6], Math.max(this.fitDistance(5, 12), 11), [0.75, 0.1, 0.66]);
+    return this.#orbitView([0, y - 0.3, 0], Math.max(this.fitDistance(4, width), 7), [0.75, 0.12, 0.66]);
   }
 
   /** Vista de la transmisión: toda la columna central. */
   viewTransmission() {
     return this.#orbitView([0, TOWER_TOP / 2, 0], this.fitDistance(24, 13), [0.62, 0.3, 0.72]);
+  }
+
+  /**
+   * Encuadra uno o varios objetos que están dentro de un piso (galería): misma dirección
+   * casi horizontal que viewFloor(), así la cámara entra por el lado abierto de la sala
+   * y no queda por encima de la losa del piso superior.
+   */
+  viewPart(objects) {
+    const box = new THREE.Box3();
+    for (const o of objects) box.expandByObject(o);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const dist = Math.max(this.fitDistance(size.y + 0.6, Math.hypot(size.x, size.z) + 0.6), 4);
+    return this.#orbitView(center.toArray(), dist, [0.75, 0.12, 0.66]);
   }
 
   /** Encuadra un objeto cualquiera (galería). */
