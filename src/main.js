@@ -98,7 +98,7 @@ async function boot() {
   const placeholders = shown.filter((a) => a.isPlaceholder).length;
   await waitForStart(
     placeholders
-      ? `Listo · ${shown.length - placeholders} modelos finales, ${placeholders} provisionales`
+      ? `Listo · ${shown.length - placeholders} modelos finales, ${placeholders} ${placeholders === 1 ? 'provisional' : 'provisionales'}`
       : `Listo · ${shown.length} modelos cargados`,
   );
   sm.paused = false; // la escena aparece mientras la pantalla de carga se desvanece
