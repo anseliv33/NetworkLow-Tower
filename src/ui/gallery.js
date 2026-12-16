@@ -5,10 +5,11 @@
  */
 import { esc, setPanel } from './panel.js';
 
-const CATEGORY_ORDER = ['Escenario', 'Dispositivo', 'Personaje', 'Externo'];
+const CATEGORY_ORDER = ['Escenario', 'Piso', 'Dispositivo', 'Personaje', 'Externo'];
 
 export function renderGallery({ assets, cameraRig }) {
-  const list = [...assets.values()].sort(
+  // Los placeholders que un piso completo ya reemplaza no se listan.
+  const list = [...assets.values()].filter((a) => !a.superseded).sort(
     (a, b) => CATEGORY_ORDER.indexOf(a.entry.category) - CATEGORY_ORDER.indexOf(b.entry.category),
   );
   const real = list.filter((a) => !a.isPlaceholder).length;
@@ -34,7 +35,7 @@ export function renderGallery({ assets, cameraRig }) {
           <p class="muted">${esc(entry.author ?? '')}${entry.floor ? ` · Piso ${entry.floor}` : ''}${
             animations.length ? ` · ${animations.length} animación(es)` : ''
           }</p>
-          <code class="gallery__file">models/${esc(entry.file)}</code>
+          <code class="gallery__file">${esc(fileLabel(entry, isPlaceholder, assets))}</code>
           <button class="btn btn--small" type="button" data-view="${entry.id}">Ver</button>
         </li>`,
         )
@@ -49,6 +50,14 @@ export function renderGallery({ assets, cameraRig }) {
     if (!id) return;
     const asset = assets.get(id);
     if (id === 'torre') cameraRig.viewHome();
+    else if (asset.linked) cameraRig.viewPart(asset.parts);
     else cameraRig.viewObject(asset.object);
   });
+}
+
+/** Archivo de donde sale el modelo; para un dispositivo dentro de un piso, el piso y el objeto. */
+function fileLabel(entry, isPlaceholder, assets) {
+  if (!entry.partOf) return `models/${entry.file}`;
+  const host = `models/${assets.get(entry.partOf).entry.file}`;
+  return isPlaceholder ? host : `${host} › ${entry.nodes[0]}${entry.nodes.length > 1 ? ` (+${entry.nodes.length - 1})` : ''}`;
 }

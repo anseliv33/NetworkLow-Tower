@@ -229,6 +229,8 @@ const FACTORIES = {
   cable: (s) => cable(s.color),
   human: (s) => human(s.color),
   hands: (s) => hands(s.color),
+  // Sin figura provisional (p. ej. pisos completos: la torre placeholder ya los dibuja).
+  none: () => new THREE.Group(),
 };
 
 /** Crea el placeholder descrito por `spec` (ver assetManifest.js). */

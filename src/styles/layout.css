@@ -294,21 +294,15 @@
   width: 70px;
   height: 9px;
   border-radius: 3px;
-  animation: floor-pulse 1.4s ease-in-out infinite;
 }
-.loading__tower span:nth-child(1) { background: var(--l7); animation-delay: 0s; }
-.loading__tower span:nth-child(2) { background: var(--l6); animation-delay: 0.1s; }
-.loading__tower span:nth-child(3) { background: var(--l5); animation-delay: 0.2s; }
-.loading__tower span:nth-child(4) { background: var(--l4); animation-delay: 0.3s; }
-.loading__tower span:nth-child(5) { background: var(--l3); animation-delay: 0.4s; }
-.loading__tower span:nth-child(6) { background: var(--l2); animation-delay: 0.5s; }
-.loading__tower span:nth-child(7) { background: var(--l1); animation-delay: 0.6s; }
-@keyframes floor-pulse {
-  50% {
-    opacity: 0.35;
-    transform: scaleX(0.85);
-  }
-}
+/* Ícono fijo (sin animación): la barra de progreso ya indica la carga. */
+.loading__tower span:nth-child(1) { background: var(--l7); }
+.loading__tower span:nth-child(2) { background: var(--l6); }
+.loading__tower span:nth-child(3) { background: var(--l5); }
+.loading__tower span:nth-child(4) { background: var(--l4); }
+.loading__tower span:nth-child(5) { background: var(--l3); }
+.loading__tower span:nth-child(6) { background: var(--l2); }
+.loading__tower span:nth-child(7) { background: var(--l1); }
 .progress {
   height: 6px;
   margin: 20px 0 8px;
